@@ -2,7 +2,7 @@
   "entities": {
     "Rsvp": {
       "title": "Rsvp",
-      "description": "Konfirmasi kehadiran dan ucapan doa restu dari tamu undangan pernikahan Nadia & Dimas. Tidak menyimpan data sensitif pribadi (email/telepon/alamat).",
+      "description": "Konfirmasi kehadiran dan ucapan doa restu dari tamu undangan pernikahan Rahman & Tiara. Privat: hanya admin yang dapat melihat, mengubah, atau menghapus data kehadiran.",
       "type": "object",
       "properties": {
         "guestName": {
@@ -16,7 +16,7 @@
           "minLength": 0,
           "maxLength": 120,
           "pattern": "^[a-zA-Z0-9_\\-]*$",
-          "description": "Slug nama tamu dari URL undangan (misal: Hendra-irawan)."
+          "description": "Kode undangan acak atau slug tamu (misal: k8m4x9p2)."
         },
         "attendance": {
           "type": "string",
@@ -26,7 +26,7 @@
         "session": {
           "type": "string",
           "enum": ["akad", "resepsi", "keduanya", "none"],
-          "description": "Sesi acara yang akan dihadiri tamu."
+          "description": "Sesi acara untuk kompatibilitas skema."
         },
         "guestCount": {
           "type": "integer",
@@ -45,6 +45,32 @@
         }
       },
       "required": ["guestName", "guestSlug", "attendance", "session", "guestCount", "message", "createdAt"]
+    },
+    "Invite": {
+      "title": "Invite",
+      "description": "Pemetaan kode acak URL ke nama tamu undangan agar link tidak menampilkan nama polos secara langsung.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Kode acak pada akhir URL undangan."
+        },
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Nama tampilan tamu undangan."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server saat kode undangan dibuat."
+        }
+      },
+      "required": ["code", "guestName", "createdAt"]
     }
   },
   "firestore": {
@@ -52,7 +78,13 @@
       "schema": {
         "$ref": "#/entities/Rsvp"
       },
-      "description": "Daftar RSVP dan buku ucapan publik tamu undangan."
+      "description": "Daftar RSVP privat (create-only untuk tamu publik, full access hanya untuk admin)."
+    },
+    "/invites/{inviteCode}": {
+      "schema": {
+        "$ref": "#/entities/Invite"
+      },
+      "description": "Kode undangan acak (get tunggal publik untuk resolusi nama tamu, list/write hanya untuk admin)."
     }
   }
 }

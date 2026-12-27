@@ -11,8 +11,16 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidInviteCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 32 && code.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function incoming() {
       return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
     }
 
     function isSignedIn() {
@@ -22,10 +30,13 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn()
         && request.auth.token.email_verified == true
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+        && (
+          request.auth.token.email == 'ragepriandika@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
     }
 
-    function isValidRsvp(data) {
+    function isValidRsvpData(data) {
       return data.keys().hasAll([
           'guestName',
           'guestSlug',
@@ -61,8 +72,19 @@ service cloud.firestore {
         )
         && data.message is string
         && data.message.size() <= 600
-        && data.createdAt is timestamp
-        && data.createdAt == request.time;
+        && data.createdAt is timestamp;
+    }
+
+    function isValidInviteData(data, inviteCode) {
+      return data.keys().hasAll(['code', 'guestName', 'createdAt'])
+        && data.keys().hasOnly(['code', 'guestName', 'createdAt'])
+        && data.code is string
+        && data.code == inviteCode
+        && isValidInviteCode(data.code)
+        && data.guestName is string
+        && data.guestName.size() >= 2
+        && data.guestName.size() <= 100
+        && data.createdAt is timestamp;
     }
 
     // Connection check document (no PII)
@@ -71,17 +93,44 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
-    // Public wedding RSVP & wishes wall (no PII stored)
+    // Random-code guest invite mapping: public single get by exact code only, admin manages all
+    match /invites/{inviteCode} {
+      allow get: if isValidInviteCode(inviteCode);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidInviteCode(inviteCode)
+        && isValidInviteData(incoming(), inviteCode)
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidInviteCode(inviteCode)
+        && isValidInviteData(incoming(), inviteCode)
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['guestName']);
+      allow delete: if isAdmin() && isValidInviteCode(inviteCode);
+    }
+
+    // Private RSVP collection: guests can submit only; only verified admin can view, edit, or delete
     match /rsvps/{rsvpId} {
-      // Guests can read the public wishes wall without signing in
-      allow get: if isValidId(rsvpId);
-      allow list: if resource.data.attendance in ['hadir', 'ragu', 'tidak_hadir'];
+      allow get: if isAdmin() && isValidId(rsvpId);
+      allow list: if isAdmin();
 
       // Anyone with the invitation link can submit one validated RSVP entry
-      allow create: if isValidId(rsvpId) && isValidRsvp(incoming());
+      allow create: if isValidId(rsvpId)
+        && isValidRsvpData(incoming())
+        && incoming().createdAt == request.time;
 
-      // Immutable for public guests; only verified admins can edit/remove
-      allow update: if isAdmin() && isValidId(rsvpId) && isValidRsvp(incoming());
+      // Admin-only edit (keeps createdAt immutable) and delete
+      allow update: if isAdmin()
+        && isValidId(rsvpId)
+        && isValidRsvpData(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'guestName',
+          'attendance',
+          'session',
+          'guestCount',
+          'message'
+        ]);
       allow delete: if isAdmin() && isValidId(rsvpId);
     }
 

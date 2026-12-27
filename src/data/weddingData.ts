@@ -6,16 +6,6 @@ export interface CoupleProfile {
   parentsLine: string;
 }
 
-export interface EventScheduleItem {
-  id: string;
-  index: string;
-  title: string;
-  dayDate: string;
-  timeRange: string;
-  venueName: string;
-  address: string;
-}
-
 export interface GalleryItem {
   id: string;
   figureNumber: string;
@@ -90,27 +80,6 @@ export const COUPLE_PROFILES: CoupleProfile[] = [
   },
 ];
 
-export const EVENT_SCHEDULE: EventScheduleItem[] = [
-  {
-    id: 'akad',
-    index: '01',
-    title: 'Akad Nikah',
-    dayDate: 'Sabtu, 2 Januari 2027',
-    timeRange: '08.00 – 10.00 WIB',
-    venueName: 'Lokasi Acara',
-    address: 'Bogor, Jawa Barat',
-  },
-  {
-    id: 'resepsi',
-    index: '02',
-    title: 'Resepsi',
-    dayDate: 'Sabtu, 2 Januari 2027',
-    timeRange: '11.00 – 14.00 WIB',
-    venueName: 'Lokasi Acara',
-    address: 'Bogor, Jawa Barat',
-  },
-];
-
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'fig-01',
@@ -182,15 +151,9 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 
 export const GIFT_ACCOUNTS: GiftAccount[] = [
   {
-    id: 'mandiri',
-    bankName: 'Mandiri',
-    accountNumber: '1240 0098 4127 5',
-    accountHolder: 'Muhamad Rahman',
-  },
-  {
     id: 'bca',
     bankName: 'BCA',
-    accountNumber: '5270 8491 2034',
-    accountHolder: 'Tiara Srilaras Melati',
+    accountNumber: '7080628701',
+    accountHolder: 'Muhamad Rahman',
   },
 ];

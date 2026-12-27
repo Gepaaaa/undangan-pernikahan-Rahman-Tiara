@@ -1,28 +1,67 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { motion } from 'framer-motion';
 import { Play, Volume2, VolumeX } from 'lucide-react';
 import { WEDDING_META } from '@/src/data/weddingData';
-import { getGuestFromLocation } from '@/src/lib/guestName';
+import { db } from '@/src/lib/firebase';
+import { getInviteCodeFromLocation, ParsedGuest } from '@/src/lib/guestName';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OpeningCover } from './components/OpeningCover';
 import { CoupleAndStory } from './components/CoupleAndStory';
 import { EventsAndCountdown } from './components/EventsAndCountdown';
 import { PhotoGallery } from './components/PhotoGallery';
-import { ResolvedVenue, VenueMapSection } from './components/VenueMapSection';
+import { VenueMapSection } from './components/VenueMapSection';
 import { RsvpSection } from './components/RsvpSection';
 import { GiftAndInviteFooter } from './components/GiftAndInviteFooter';
+import { HiddenAdminPanel } from './components/HiddenAdminPanel';
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
+const DEFAULT_GUEST: ParsedGuest = {
+  displayName: 'Tamu Undangan',
+  slug: '',
+  isPersonalized: false,
+};
 
 function InvitationContent() {
-  const guest = useMemo(() => getGuestFromLocation(), []);
+  const [guest, setGuest] = useState<ParsedGuest>(DEFAULT_GUEST);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressTriggeredRef = useRef(false);
+  const tapTimestampsRef = useRef<number[]>([]);
+
   const [isOpen, setIsOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isPaused, setIsPaused] = useState(true);
+  const [adminOpen, setAdminOpen] = useState(false);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
-  const [resolvedVenue, setResolvedVenue] = useState<ResolvedVenue | null>(null);
+
+  // Resolve guest name strictly via random invite code stored in Firestore
+  useEffect(() => {
+    const code = getInviteCodeFromLocation();
+    if (!code) return;
+
+    let cancelled = false;
+    void getDoc(doc(db, 'invites', code))
+      .then((snap) => {
+        if (cancelled || !snap.exists()) return;
+        const data = snap.data();
+        if (typeof data.guestName === 'string' && data.guestName.trim()) {
+          setGuest({
+            displayName: data.guestName.trim(),
+            slug: code,
+            isPersonalized: true,
+          });
+        }
+      })
+      .catch(() => {
+        // Silently keep default guest name on lookup failure
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const handleQuota = () => setQuotaExceeded(true);
@@ -33,11 +72,19 @@ function InvitationContent() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = isOpen ? '' : 'hidden';
+    document.body.style.overflow = isOpen && !adminOpen ? '' : 'hidden';
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, [isOpen, adminOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current !== null) {
+        window.clearTimeout(longPressTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleOpenInvitation = async () => {
     setIsOpen(true);
@@ -91,6 +138,40 @@ function InvitationContent() {
       el.pause();
       setIsPaused(true);
     }
+  };
+
+  // Hidden owner trigger on the mute button: long-press 8s OR 12 quick taps
+  const clearLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const handleMutePointerDown = () => {
+    longPressTriggeredRef.current = false;
+    clearLongPress();
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressTriggeredRef.current = true;
+      setAdminOpen(true);
+    }, 8000);
+  };
+
+  const handleMuteClick = () => {
+    if (longPressTriggeredRef.current) {
+      longPressTriggeredRef.current = false;
+      return;
+    }
+    const now = Date.now();
+    const recent = tapTimestampsRef.current.filter((t) => now - t < 4500);
+    recent.push(now);
+    tapTimestampsRef.current = recent;
+    if (recent.length >= 12) {
+      tapTimestampsRef.current = [];
+      setAdminOpen(true);
+      return;
+    }
+    void handleToggleMute();
   };
 
   return (
@@ -183,12 +264,11 @@ function InvitationContent() {
         </section>
 
         <CoupleAndStory />
-        <EventsAndCountdown resolvedAddress={resolvedVenue?.formattedAddress} />
+        <EventsAndCountdown />
         <PhotoGallery />
         <VenueMapSection
           apiKeyPresent={Boolean(GOOGLE_MAPS_API_KEY)}
           quotaExceeded={quotaExceeded}
-          onVenueResolved={setResolvedVenue}
         />
         <RsvpSection
           initialGuestName={guest.displayName}
@@ -199,23 +279,30 @@ function InvitationContent() {
 
       <GiftAndInviteFooter />
 
-      {/* Minimal floating audio toggle controlling the hero video's soundtrack */}
-      {isOpen && (
-        <button
-          type="button"
-          onClick={() => {
-            void handleToggleMute();
-          }}
-          aria-label={isMuted ? 'Nyalakan suara video' : 'Bisukan suara video'}
-          className="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center border border-[#D6D8CE] bg-[#141614] text-[#F7F7F4] shadow-md transition-colors hover:bg-[#2342C9] cursor-pointer"
-        >
-          {isMuted ? (
-            <VolumeX className="h-4 w-4" strokeWidth={1.8} />
-          ) : (
-            <Volume2 className="h-4 w-4 text-[#F4E9BE]" strokeWidth={1.8} />
-          )}
-        </button>
-      )}
+      {/* Minimal floating audio toggle (also hidden trigger: hold 8s or tap 12x) */}
+      <button
+        type="button"
+        onPointerDown={handleMutePointerDown}
+        onPointerUp={clearLongPress}
+        onPointerLeave={clearLongPress}
+        onPointerCancel={clearLongPress}
+        onContextMenu={(e) => {
+          if (isOpen) e.preventDefault();
+        }}
+        onClick={handleMuteClick}
+        aria-label={isMuted ? 'Nyalakan suara video' : 'Bisukan suara video'}
+        className={`fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center border border-[#D6D8CE] bg-[#141614] text-[#F7F7F4] shadow-md transition-colors hover:bg-[#2342C9] cursor-pointer select-none ${
+          isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        {isMuted ? (
+          <VolumeX className="h-4 w-4" strokeWidth={1.8} />
+        ) : (
+          <Volume2 className="h-4 w-4 text-[#F4E9BE]" strokeWidth={1.8} />
+        )}
+      </button>
+
+      <HiddenAdminPanel isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
     </div>
   );
 }
