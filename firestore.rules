@@ -1,0 +1,94 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidRsvp(data) {
+      return data.keys().hasAll([
+          'guestName',
+          'guestSlug',
+          'attendance',
+          'session',
+          'guestCount',
+          'message',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'guestName',
+          'guestSlug',
+          'attendance',
+          'session',
+          'guestCount',
+          'message',
+          'createdAt'
+        ])
+        && data.guestName is string
+        && data.guestName.size() >= 2
+        && data.guestName.size() <= 100
+        && data.guestSlug is string
+        && data.guestSlug.size() <= 120
+        && data.guestSlug.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.attendance is string
+        && data.attendance in ['hadir', 'ragu', 'tidak_hadir']
+        && data.session is string
+        && data.session in ['akad', 'resepsi', 'keduanya', 'none']
+        && data.guestCount is int
+        && (
+          (data.attendance == 'tidak_hadir' && data.guestCount == 0 && data.session == 'none') ||
+          (data.attendance != 'tidak_hadir' && data.guestCount >= 1 && data.guestCount <= 5 && data.session != 'none')
+        )
+        && data.message is string
+        && data.message.size() <= 600
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    // Connection check document (no PII)
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Public wedding RSVP & wishes wall (no PII stored)
+    match /rsvps/{rsvpId} {
+      // Guests can read the public wishes wall without signing in
+      allow get: if isValidId(rsvpId);
+      allow list: if resource.data.attendance in ['hadir', 'ragu', 'tidak_hadir'];
+
+      // Anyone with the invitation link can submit one validated RSVP entry
+      allow create: if isValidId(rsvpId) && isValidRsvp(incoming());
+
+      // Immutable for public guests; only verified admins can edit/remove
+      allow update: if isAdmin() && isValidId(rsvpId) && isValidRsvp(incoming());
+      allow delete: if isAdmin() && isValidId(rsvpId);
+    }
+
+    // Admin registry locked down (read self only, no client writes)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

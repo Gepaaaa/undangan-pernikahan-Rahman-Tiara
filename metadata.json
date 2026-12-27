@@ -1,0 +1,6 @@
+{
+  "name": "Undangan Pernikahan Nadia & Dimas",
+  "description": "Undangan pernikahan digital interaktif lengkap dengan personalisasi nama tamu melalui tautan, animasi pembuka elegan, musik latar romantis, galeri foto, peta lokasi interaktif, serta RSVP dan buku ucapan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

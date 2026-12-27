@@ -1,0 +1,58 @@
+{
+  "entities": {
+    "Rsvp": {
+      "title": "Rsvp",
+      "description": "Konfirmasi kehadiran dan ucapan doa restu dari tamu undangan pernikahan Nadia & Dimas. Tidak menyimpan data sensitif pribadi (email/telepon/alamat).",
+      "type": "object",
+      "properties": {
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Nama lengkap tamu yang mengisi RSVP."
+        },
+        "guestSlug": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Slug nama tamu dari URL undangan (misal: Hendra-irawan)."
+        },
+        "attendance": {
+          "type": "string",
+          "enum": ["hadir", "ragu", "tidak_hadir"],
+          "description": "Status konfirmasi kehadiran tamu."
+        },
+        "session": {
+          "type": "string",
+          "enum": ["akad", "resepsi", "keduanya", "none"],
+          "description": "Sesi acara yang akan dihadiri tamu."
+        },
+        "guestCount": {
+          "type": "integer",
+          "description": "Jumlah tamu yang hadir (0 untuk tidak hadir, 1-5 untuk hadir/ragu)."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600,
+          "description": "Ucapan dan doa restu untuk kedua mempelai."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server saat RSVP dikirim."
+        }
+      },
+      "required": ["guestName", "guestSlug", "attendance", "session", "guestCount", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/rsvps/{rsvpId}": {
+      "schema": {
+        "$ref": "#/entities/Rsvp"
+      },
+      "description": "Daftar RSVP dan buku ucapan publik tamu undangan."
+    }
+  }
+}
