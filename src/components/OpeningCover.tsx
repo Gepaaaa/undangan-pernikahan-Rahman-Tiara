@@ -59,6 +59,16 @@ export function OpeningCover({
           </motion.div>
 
           <div className="relative z-10 mx-auto w-full max-w-5xl px-6 md:px-10">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.25, ease: EASE_SNAP }}
+              className="mb-4 inline-flex items-center gap-3 font-mono text-xs md:text-sm uppercase tracking-[0.26em] text-[#F4E9BE]"
+            >
+              <span className="h-px w-8 bg-[#F4E9BE]/70" aria-hidden="true" />
+              <span>Wedding Invitation</span>
+            </motion.p>
+
             <h1 className="font-display font-semibold tracking-[-0.035em] leading-[0.9] text-[#F7F7F4] text-[clamp(3.75rem,12vw,8.5rem)]">
               <motion.span
                 initial={{ opacity: 0, y: 30 }}

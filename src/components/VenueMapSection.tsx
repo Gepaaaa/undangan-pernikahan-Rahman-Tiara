@@ -5,7 +5,7 @@ import {
   Map as GoogleMap,
   Pin,
 } from '@vis.gl/react-google-maps';
-import { Copy, Check, ExternalLink, MapPin } from 'lucide-react';
+import { Copy, Check, ExternalLink } from 'lucide-react';
 import { WEDDING_META } from '@/src/data/weddingData';
 
 export interface ResolvedVenue {
@@ -32,6 +32,7 @@ export function VenueMapSection({
   const coords = WEDDING_META.venueCoordinates;
   const coordsLabel = `${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`;
   const mapsDirectionUrl = WEDDING_META.venueMapsUrl;
+  const mapsEmbedUrl = `https://maps.google.com/maps?q=${coords.lat},${coords.lng}&z=16&output=embed&hl=id`;
 
   const handleCopyLocation = async () => {
     try {
@@ -141,24 +142,14 @@ export function VenueMapSection({
                   )}
                 </GoogleMap>
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center px-8 text-center">
-                  <MapPin className="h-8 w-8 text-[#2342C9] mb-4" strokeWidth={1.5} />
-                  <h3 className="font-display text-2xl font-semibold text-[#141614]">
-                    {WEDDING_META.city}
-                  </h3>
-                  <p className="mt-2 font-mono text-xs text-[#565A52]">
-                    {coordsLabel}
-                  </p>
-                  <a
-                    href={mapsDirectionUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-6 inline-flex items-center gap-2 bg-[#2342C9] px-6 py-3 text-sm font-semibold text-[#F7F7F4] transition-colors hover:bg-[#19319E]"
-                  >
-                    <ExternalLink className="h-4 w-4" strokeWidth={1.7} />
-                    <span>Lihat di Google Maps</span>
-                  </a>
-                </div>
+                <iframe
+                  title={`Peta Lokasi Pernikahan ${WEDDING_META.coupleTitle}`}
+                  src={mapsEmbedUrl}
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="h-full w-full border-0"
+                />
               )}
             </div>
           </div>
