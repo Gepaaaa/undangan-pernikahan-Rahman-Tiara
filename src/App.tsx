@@ -18,13 +18,36 @@ import { HiddenAdminPanel } from './components/HiddenAdminPanel';
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 const DEFAULT_GUEST: ParsedGuest = {
-  displayName: 'Tamu Undangan',
+  displayName: '',
   slug: '',
   isPersonalized: false,
 };
 
+const INVITE_CACHE_PREFIX = 'rt_invite_';
+
+function readCachedGuest(code: string | null): ParsedGuest {
+  if (!code || typeof window === 'undefined') return DEFAULT_GUEST;
+  try {
+    const cached = window.localStorage.getItem(`${INVITE_CACHE_PREFIX}${code}`);
+    if (cached && cached.trim()) {
+      return { displayName: cached.trim(), slug: code, isPersonalized: true };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return DEFAULT_GUEST;
+}
+
 function InvitationContent() {
-  const [guest, setGuest] = useState<ParsedGuest>(DEFAULT_GUEST);
+  const initialCodeRef = useRef<string | null>(getInviteCodeFromLocation());
+  const [guest, setGuest] = useState<ParsedGuest>(() =>
+    readCachedGuest(initialCodeRef.current)
+  );
+  const [isResolvingGuest, setIsResolvingGuest] = useState<boolean>(() => {
+    const code = initialCodeRef.current;
+    if (!code) return false;
+    return !readCachedGuest(code).isPersonalized;
+  });
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressTriggeredRef = useRef(false);
@@ -38,24 +61,45 @@ function InvitationContent() {
 
   // Resolve guest name strictly via random invite code stored in Firestore
   useEffect(() => {
-    const code = getInviteCodeFromLocation();
-    if (!code) return;
+    const code = initialCodeRef.current;
+    if (!code) {
+      setIsResolvingGuest(false);
+      return;
+    }
 
     let cancelled = false;
     void getDoc(doc(db, 'invites', code))
       .then((snap) => {
-        if (cancelled || !snap.exists()) return;
+        if (cancelled) return;
+        if (!snap.exists()) {
+          setGuest(DEFAULT_GUEST);
+          try {
+            window.localStorage.removeItem(`${INVITE_CACHE_PREFIX}${code}`);
+          } catch {
+            // Ignore storage errors
+          }
+          return;
+        }
         const data = snap.data();
         if (typeof data.guestName === 'string' && data.guestName.trim()) {
+          const cleanName = data.guestName.trim();
           setGuest({
-            displayName: data.guestName.trim(),
+            displayName: cleanName,
             slug: code,
             isPersonalized: true,
           });
+          try {
+            window.localStorage.setItem(`${INVITE_CACHE_PREFIX}${code}`, cleanName);
+          } catch {
+            // Ignore storage errors
+          }
         }
       })
       .catch(() => {
-        // Silently keep default guest name on lookup failure
+        // Silently keep cached or universal state on lookup failure
+      })
+      .finally(() => {
+        if (!cancelled) setIsResolvingGuest(false);
       });
 
     return () => {
@@ -197,6 +241,7 @@ function InvitationContent() {
         isOpen={isOpen}
         guestName={guest.displayName}
         isPersonalized={guest.isPersonalized}
+        isResolving={isResolvingGuest}
         onOpen={() => {
           void handleOpenInvitation();
         }}

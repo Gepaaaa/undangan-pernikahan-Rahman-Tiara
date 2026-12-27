@@ -6,6 +6,7 @@ interface OpeningCoverProps {
   isOpen: boolean;
   guestName: string;
   isPersonalized: boolean;
+  isResolving?: boolean;
   onOpen: () => void;
 }
 
@@ -14,6 +15,8 @@ const EASE_SNAP: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export function OpeningCover({
   isOpen,
   guestName,
+  isPersonalized,
+  isResolving = false,
   onOpen,
 }: OpeningCoverProps) {
   return (
@@ -94,18 +97,30 @@ export function OpeningCover({
             transition={{ duration: 0.8, delay: 0.88, ease: EASE_SNAP }}
             className="relative z-10 w-full px-6 md:px-10 pb-8 md:pb-12"
           >
-            <div className="mx-auto flex max-w-5xl flex-col sm:flex-row sm:items-end justify-between gap-6 border-t border-[#F7F7F4]/25 pt-6">
-              <div>
-                <p className="font-mono text-xs text-[#F7F7F4]/70">
-                  Kepada
-                </p>
-                <p
-                  className="mt-1 font-display text-3xl md:text-4xl font-medium tracking-[-0.02em] text-[#F7F7F4] break-words"
-                  data-testid="invited-guest-name"
+            <div
+              className={`mx-auto flex max-w-5xl flex-col sm:flex-row sm:items-end gap-6 border-t border-[#F7F7F4]/25 pt-6 ${
+                isPersonalized || isResolving ? 'justify-between' : 'sm:justify-end'
+              }`}
+            >
+              {isPersonalized ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, ease: EASE_SNAP }}
                 >
-                  {guestName}
-                </p>
-              </div>
+                  <p className="font-mono text-xs text-[#F7F7F4]/70">
+                    Kepada
+                  </p>
+                  <p
+                    className="mt-1 font-display text-3xl md:text-4xl font-medium tracking-[-0.02em] text-[#F7F7F4] break-words"
+                    data-testid="invited-guest-name"
+                  >
+                    {guestName}
+                  </p>
+                </motion.div>
+              ) : isResolving ? (
+                <div className="min-h-[58px]" aria-hidden="true" />
+              ) : null}
 
               <button
                 type="button"

@@ -602,6 +602,55 @@ export function HiddenAdminPanel({ isOpen, onClose }: HiddenAdminPanelProps) {
                 <div className="flex-1 overflow-y-auto p-5 md:p-6 space-y-6">
                   {tab === 'links' ? (
                     <>
+                      {/* Universal Link (no Kepada / no guest name) */}
+                      <div className="border border-[#D6D8CE] bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-mono text-[11px] text-[#2342C9]">
+                            LINK UNIVERSAL (TANPA NAMA TAMU)
+                          </p>
+                          <p className="mt-1 font-mono text-xs text-[#565A52] truncate">
+                            {buildInviteUrl('')}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void handleCopyLink('');
+                            }}
+                            className="inline-flex items-center gap-1.5 bg-[#141614] px-3.5 py-2 text-xs font-semibold text-[#F7F7F4] hover:bg-[#2342C9] cursor-pointer"
+                          >
+                            {copiedCode === '' ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" />
+                                <span>Tersalin</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5" />
+                                <span>Salin</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const url = buildInviteUrl('');
+                              const text = `Dengan penuh kebahagiaan kami mengundang kamu untuk hadir di pernikahan Rahman & Tiara.\n\nBuka undangannya di sini ya:\n${url}`;
+                              window.open(
+                                `https://wa.me/?text=${encodeURIComponent(text)}`,
+                                '_blank',
+                                'noopener,noreferrer'
+                              );
+                            }}
+                            className="inline-flex items-center gap-1.5 border border-[#141614]/25 bg-[#F7F7F4] px-3.5 py-2 text-xs font-semibold text-[#141614] hover:border-[#2342C9] hover:text-[#2342C9] cursor-pointer"
+                          >
+                            <Share2 className="h-3.5 w-3.5" />
+                            <span>WA</span>
+                          </button>
+                        </div>
+                      </div>
+
                       {/* Generator Form */}
                       <form
                         onSubmit={(e) => {
