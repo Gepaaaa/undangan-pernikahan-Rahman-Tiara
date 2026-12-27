@@ -28,45 +28,55 @@ export function CoupleAndStory() {
         </motion.div>
 
         {/* Section heading */}
-        <div className="pt-16 md:pt-20 mb-14">
+        <div className="pt-16 md:pt-20 mb-12 md:mb-14">
           <p className="font-mono text-xs text-[#2342C9]">01 / MEMPELAI</p>
           <h2 className="mt-2 font-display text-4xl md:text-6xl font-semibold tracking-[-0.03em] text-[#141614]">
             {WEDDING_META.groomShort} &amp; {WEDDING_META.brideShort}
           </h2>
         </div>
 
-        {/* Bride & Groom Portraits */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14 items-stretch">
-          {COUPLE_PROFILES.map((person, index) => (
-            <motion.article
-              key={person.shortName}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.65, delay: index * 0.1, ease: EASE_SNAP }}
-              className="flex flex-col bg-[#ECEEE7] p-4 md:p-5"
-            >
-              <EditorialImage
-                src={person.image}
-                alt={person.imageAlt}
-                className="aspect-[3/4] w-full"
-              />
-              <div className="pt-6 pb-2 px-1 flex flex-col flex-1">
+        {/* Real couple photo paired with groom-first editorial profiles */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: EASE_SNAP }}
+            className="lg:col-span-5 bg-[#ECEEE7] p-3.5 md:p-4"
+          >
+            <EditorialImage
+              src={WEDDING_META.coupleFeatureImage}
+              alt={WEDDING_META.coupleFeatureImageAlt}
+              className="aspect-[3/4] w-full"
+              imgClassName="object-top"
+            />
+          </motion.div>
+
+          <div className="lg:col-span-7 flex flex-col divide-y divide-[#D6D8CE]">
+            {COUPLE_PROFILES.map((person, index) => (
+              <motion.article
+                key={person.shortName}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.6, delay: index * 0.1, ease: EASE_SNAP }}
+                className={index === 0 ? 'pb-10 md:pb-12' : 'pt-10 md:pt-12'}
+              >
                 <span className="font-mono text-xs text-[#2342C9]">
                   {person.role}
                 </span>
-                <h3 className="mt-2 font-display text-3xl md:text-4xl font-semibold tracking-[-0.025em] text-[#141614]">
+                <h3 className="mt-2 font-display text-3xl md:text-5xl font-semibold tracking-[-0.028em] text-[#141614] leading-[1.05]">
                   {person.fullName}
                 </h3>
-                <p className="mt-3 text-xs font-mono text-[#565A52]">
+                <p className="mt-4 text-xs font-mono text-[#565A52]">
                   {person.childOrder}
                 </p>
-                <p className="mt-1 text-sm md:text-base font-medium text-[#141614]">
+                <p className="mt-1 text-base md:text-lg font-medium text-[#141614]">
                   {person.parentsLine}
                 </p>
-              </div>
-            </motion.article>
-          ))}
+              </motion.article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -1,16 +1,10 @@
 import { useState } from 'react';
-import { Check, ChevronDown, Copy, Link2, Share2 } from 'lucide-react';
+import { Check, ChevronDown, Copy } from 'lucide-react';
 import { GIFT_ACCOUNTS, WEDDING_META } from '@/src/data/weddingData';
-import { buildGuestInviteUrl } from '@/src/lib/guestName';
 
 export function GiftAndInviteFooter() {
   const [giftOpen, setGiftOpen] = useState(false);
   const [copiedBankId, setCopiedBankId] = useState<string | null>(null);
-
-  const [shareName, setShareName] = useState('');
-  const [copiedLink, setCopiedLink] = useState(false);
-
-  const generatedUrl = buildGuestInviteUrl(shareName || 'Hendra Irawan');
 
   const handleCopyAccount = async (id: string, number: string) => {
     try {
@@ -22,27 +16,10 @@ export function GiftAndInviteFooter() {
     }
   };
 
-  const handleCopyInviteLink = async () => {
-    try {
-      await navigator.clipboard.writeText(generatedUrl);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2400);
-    } catch {
-      setCopiedLink(false);
-    }
-  };
-
-  const handleShareWhatsApp = () => {
-    const guestLabel = shareName.trim() || 'Hendra Irawan';
-    const text = `Halo ${guestLabel}!\n\nDengan bahagia kami mengundang kamu buat hadir di pernikahan Rahman & Tiara.\n\nCek undangan lengkapnya di sini ya:\n${generatedUrl}`;
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-  };
-
   return (
     <>
       <section className="bg-[#ECEEE7] py-20 px-6 md:px-10 hairline-t">
-        <div className="mx-auto max-w-5xl space-y-16">
+        <div className="mx-auto max-w-5xl">
           {/* Wedding Gift */}
           <div className="text-center">
             <p className="font-mono text-xs text-[#2342C9]">06 / TANDA KASIH</p>
@@ -103,67 +80,6 @@ export function GiftAndInviteFooter() {
               </div>
             )}
           </div>
-
-          {/* Guest Link Builder */}
-          <div className="pt-14 hairline-t">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-end">
-              <div className="md:col-span-5">
-                <p className="font-mono text-xs text-[#2342C9]">SHARE LINK</p>
-                <h3 className="mt-2 font-display text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[#141614]">
-                  Link Nama Tamu
-                </h3>
-              </div>
-
-              <div className="md:col-span-7 space-y-4">
-                <div>
-                  <label htmlFor="guest-link-input" className="sr-only">
-                    Nama Tamu Undangan
-                  </label>
-                  <input
-                    id="guest-link-input"
-                    type="text"
-                    value={shareName}
-                    onChange={(e) => setShareName(e.target.value)}
-                    placeholder="Ketik nama tamu, misal: Hendra Irawan"
-                    className="w-full border-b border-[#141614]/30 bg-transparent py-2.5 text-sm text-[#141614] placeholder:text-[#7A7E75] focus:border-[#2342C9] focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2 text-xs text-[#565A52] overflow-hidden">
-                  <Link2 className="h-3.5 w-3.5 shrink-0 text-[#2342C9]" strokeWidth={1.7} />
-                  <span className="truncate font-mono">{generatedUrl}</span>
-                </div>
-
-                <div className="flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={handleCopyInviteLink}
-                    className="inline-flex items-center gap-2 bg-[#2342C9] px-5 py-2.5 text-xs font-semibold text-[#F7F7F4] hover:bg-[#19319E] transition-colors cursor-pointer min-h-[40px]"
-                  >
-                    {copiedLink ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" strokeWidth={2} />
-                        <span>Link Tersalin</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" strokeWidth={1.7} />
-                        <span>Salin Link</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleShareWhatsApp}
-                    className="inline-flex items-center gap-2 border border-[#141614]/20 bg-[#F7F7F4] px-5 py-2.5 text-xs font-semibold text-[#141614] hover:border-[#2342C9] hover:text-[#2342C9] transition-colors cursor-pointer min-h-[40px]"
-                  >
-                    <Share2 className="h-3.5 w-3.5" strokeWidth={1.7} />
-                    <span>Kirim via WhatsApp</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -176,7 +92,7 @@ export function GiftAndInviteFooter() {
           {WEDDING_META.dateDisplay} · {WEDDING_META.city}
         </p>
         <p className="mx-auto mt-6 max-w-md text-sm text-[#F7F7F4]/70 leading-relaxed">
-          Makasih udah jadi bagian dari perjalanan kami. Sampai ketemu di hari bahagia!
+          {WEDDING_META.closingNote}
         </p>
         <div className="mx-auto mt-10 h-px w-16 bg-[#F7F7F4]/20" />
         <p className="mt-6 font-mono text-xs text-[#F7F7F4]/50">

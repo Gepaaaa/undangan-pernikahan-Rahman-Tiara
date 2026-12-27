@@ -50,9 +50,9 @@ export function PhotoGallery() {
         {/* Header + functional filter tabs */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 hairline-b">
           <div>
-            <p className="font-mono text-xs text-[#2342C9]">03 / GALERI FILM</p>
+            <p className="font-mono text-xs text-[#2342C9]">03 / GALERI</p>
             <h2 className="mt-2 font-display text-4xl md:text-6xl font-semibold tracking-[-0.03em] text-[#141614]">
-              Momen Favorit
+              Momen Kami
             </h2>
           </div>
 
@@ -86,8 +86,8 @@ export function PhotoGallery() {
           </div>
         </div>
 
-        {/* Contact-sheet / polaroid style editorial grid */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 items-start">
+        {/* Masonry editorial grid matching each photo's natural aspect ratio */}
+        <div className="mt-12 columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
           {visibleItems.map((item, idx) => (
             <motion.figure
               key={item.id}
@@ -95,13 +95,7 @@ export function PhotoGallery() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: idx * 0.05 }}
-              className={`bg-[#ECEEE7] p-3 transition-transform duration-300 ${
-                idx === 0 && filter === 'semua'
-                  ? 'md:col-span-2'
-                  : idx % 2 === 0
-                    ? 'hover:-rotate-[0.6deg]'
-                    : 'hover:rotate-[0.6deg]'
-              }`}
+              className="break-inside-avoid bg-[#ECEEE7] p-3"
             >
               <button
                 type="button"
@@ -112,14 +106,8 @@ export function PhotoGallery() {
                 <EditorialImage
                   src={item.image}
                   alt={item.alt}
-                  className={`w-full ${
-                    idx === 0 && filter === 'semua'
-                      ? 'aspect-[16/10]'
-                      : item.category === 'potret'
-                        ? 'aspect-[3/4]'
-                        : 'aspect-[4/3]'
-                  }`}
-                  imgClassName="transition-transform duration-500 group-hover:scale-[1.03]"
+                  className={`w-full ${item.aspectClass}`}
+                  imgClassName={`${item.imgClassName ?? 'object-center'} transition-transform duration-500 group-hover:scale-[1.04]`}
                 />
                 <figcaption className="pt-3 pb-1 px-1 flex flex-col">
                   <div className="flex items-baseline justify-between gap-4">

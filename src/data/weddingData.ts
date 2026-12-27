@@ -1,18 +1,9 @@
-import heroCoupleCover from '@/src/assets/images/hero_couple_cover_1798334862786.jpg';
-import groomPortrait from '@/src/assets/images/groom_portrait_1798334865404.jpg';
-import bridePortrait from '@/src/assets/images/bride_portrait_1798334864584.jpg';
-import galleryCeremony from '@/src/assets/images/gallery_ceremony_1798334866391.jpg';
-import galleryRings from '@/src/assets/images/gallery_rings_1798334866222.jpg';
-import galleryDinner from '@/src/assets/images/gallery_dinner_1798334867020.jpg';
-
 export interface CoupleProfile {
   role: string;
   shortName: string;
   fullName: string;
   childOrder: string;
   parentsLine: string;
-  image: string;
-  imageAlt: string;
 }
 
 export interface EventScheduleItem {
@@ -34,6 +25,7 @@ export interface GalleryItem {
   image: string;
   alt: string;
   aspectClass: string;
+  imgClassName?: string;
 }
 
 export interface GiftAccount {
@@ -43,14 +35,25 @@ export interface GiftAccount {
   accountHolder: string;
 }
 
+const HERO_BEACH_IMAGE = '/assets/aistudio/IMG-20261227-WA0023_7f4804ff.jpg';
+const COUPLE_FEATURE_IMAGE = '/assets/aistudio/IMG-20261227-WA0014_a531784e.jpg';
+const HERO_VIDEO_URL = '/assets/aistudio/VID-20261227-WA0027_ecf62bdb.mp4';
+const BOOTH_LIFT_IMAGE = '/assets/aistudio/IMG-20261227-WA0018_c022dc4d.jpg';
+const BOOTH_HEART_IMAGE = '/assets/aistudio/IMG-20261227-WA0016_f693d46b.jpg';
+const BOOTH_SMILE_IMAGE = '/assets/aistudio/IMG-20261227-WA0019_4e21c414.jpg';
+const BOOTH_STAND_IMAGE = '/assets/aistudio/IMG-20261227-WA0017_09f8422f.jpg';
+
 export const WEDDING_META = {
   coupleTitle: 'Rahman & Tiara',
   groomShort: 'Rahman',
   brideShort: 'Tiara',
   groomFull: 'Muhamad Rahman',
   brideFull: 'Tiara Srilaras Melati',
-  heroImage: heroCoupleCover,
+  heroImage: HERO_BEACH_IMAGE,
   heroImageAlt: 'Rahman & Tiara',
+  heroVideo: HERO_VIDEO_URL,
+  coupleFeatureImage: COUPLE_FEATURE_IMAGE,
+  coupleFeatureImageAlt: 'Rahman & Tiara',
   dateDisplay: 'Sabtu, 2 Januari 2027',
   dateShort: '02.01.27',
   isoStartDate: '2027-01-02T08:00:00+07:00',
@@ -66,6 +69,8 @@ export const WEDDING_META = {
   quoteText:
     '“Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup agar kamu merasa tenteram bersamanya.”',
   quoteSource: 'QS. Ar-Rum : 21',
+  closingNote:
+    'Makasih sudah hadir dan jadi bagian dari cerita kami. Sampai ketemu di hari bahagia.',
 };
 
 export const COUPLE_PROFILES: CoupleProfile[] = [
@@ -75,8 +80,6 @@ export const COUPLE_PROFILES: CoupleProfile[] = [
     fullName: 'Muhamad Rahman',
     childOrder: 'Putra ketiga dari',
     parentsLine: 'Bapak Salim Sulaiman & Ibu Mamah Yuningsih',
-    image: groomPortrait,
-    imageAlt: 'Muhamad Rahman',
   },
   {
     role: 'Mempelai Wanita',
@@ -84,8 +87,6 @@ export const COUPLE_PROFILES: CoupleProfile[] = [
     fullName: 'Tiara Srilaras Melati',
     childOrder: 'Putri pertama dari',
     parentsLine: 'Bapak Agus Gunawan Kosasih & Ibu Sumiyati',
-    image: bridePortrait,
-    imageAlt: 'Tiara Srilaras Melati',
   },
 ];
 
@@ -113,63 +114,69 @@ export const EVENT_SCHEDULE: EventScheduleItem[] = [
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'fig-01',
-    figureNumber: 'FRAME 01',
-    title: 'Golden Hour di Taman',
-    caption: 'Sore yang tenang di bawah lengkungan batu dan anggrek putih.',
+    figureNumber: '01',
+    title: 'Di Tepi Laut',
+    caption: 'Sederhana aja, asal pegangannya sama kamu.',
     category: 'momen',
-    image: heroCoupleCover,
+    image: HERO_BEACH_IMAGE,
     alt: 'Rahman & Tiara',
-    aspectClass: 'aspect-[16/10]',
+    aspectClass: 'aspect-[3/4]',
+    imgClassName: 'object-[50%_38%] scale-[1.08]',
   },
   {
     id: 'fig-02',
-    figureNumber: 'FRAME 02',
-    title: 'Beskap & Cahaya Sore',
-    caption: 'Rahman di sudut halaman.',
-    category: 'potret',
-    image: groomPortrait,
-    alt: 'Muhamad Rahman',
-    aspectClass: 'aspect-[3/4]',
+    figureNumber: '02',
+    title: 'Gas Terus',
+    caption: 'Nggak perlu selalu serius, yang penting ketawa bareng.',
+    category: 'momen',
+    image: BOOTH_LIFT_IMAGE,
+    alt: 'Rahman & Tiara',
+    aspectClass: 'aspect-[3/2]',
+    imgClassName: 'object-center',
   },
   {
     id: 'fig-03',
-    figureNumber: 'FRAME 03',
-    title: 'Pagi & Melati',
-    caption: 'Tiara dalam balutan kebaya gading.',
+    figureNumber: '03',
+    title: 'Satu Hati',
+    caption: 'Dari bercanda bareng, jadi rencana selamanya.',
     category: 'potret',
-    image: bridePortrait,
-    alt: 'Tiara Srilaras Melati',
-    aspectClass: 'aspect-[3/4]',
+    image: BOOTH_HEART_IMAGE,
+    alt: 'Rahman & Tiara',
+    aspectClass: 'aspect-[3/2]',
+    imgClassName: 'object-center',
   },
   {
     id: 'fig-04',
-    figureNumber: 'FRAME 04',
-    title: 'Jalan Bareng Terus',
-    caption: 'Langkah pertama menyusuri lorong bunga.',
-    category: 'momen',
-    image: galleryCeremony,
+    figureNumber: '04',
+    title: 'Saling Tatap',
+    caption: 'Satu frekuensi di tengah ributnya hari.',
+    category: 'potret',
+    image: COUPLE_FEATURE_IMAGE,
     alt: 'Rahman & Tiara',
-    aspectClass: 'aspect-[4/3]',
+    aspectClass: 'aspect-[3/4]',
+    imgClassName: 'object-top',
   },
   {
     id: 'fig-05',
-    figureNumber: 'FRAME 05',
-    title: 'Dua Cincin',
-    caption: 'Simbol kecil untuk janji panjang.',
-    category: 'momen',
-    image: galleryRings,
-    alt: 'Cincin Pernikahan',
-    aspectClass: 'aspect-[4/3]',
+    figureNumber: '05',
+    title: 'Rumah Paling Nyaman',
+    caption: 'Tempat pulang setelah hari yang panjang.',
+    category: 'potret',
+    image: BOOTH_SMILE_IMAGE,
+    alt: 'Rahman & Tiara',
+    aspectClass: 'aspect-[3/2]',
+    imgClassName: 'object-center',
   },
   {
     id: 'fig-06',
-    figureNumber: 'FRAME 06',
-    title: 'Meja Makan Malam',
-    caption: 'Lilin hangat dan cerita sampai malam.',
+    figureNumber: '06',
+    title: 'Babak Baru',
+    caption: 'Siap melangkah bareng ke 2 Januari 2027.',
     category: 'momen',
-    image: galleryDinner,
-    alt: 'Jamuan Malam',
-    aspectClass: 'aspect-[4/3]',
+    image: BOOTH_STAND_IMAGE,
+    alt: 'Rahman & Tiara',
+    aspectClass: 'aspect-[3/2]',
+    imgClassName: 'object-center',
   },
 ];
 

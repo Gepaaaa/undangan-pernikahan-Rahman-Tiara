@@ -34,10 +34,10 @@ export function OpeningCover({
             src={WEDDING_META.heroImage}
             alt={WEDDING_META.heroImageAlt}
             referrerPolicy="no-referrer"
-            initial={{ scale: 1.06, opacity: 0.85 }}
-            animate={{ scale: 1.0, opacity: 0.92 }}
+            initial={{ scale: 1.12, opacity: 0.85 }}
+            animate={{ scale: 1.07, opacity: 0.94 }}
             transition={{ duration: 1.8, ease: EASE_SNAP }}
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_40%]"
           />
 
           <div
