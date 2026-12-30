@@ -64,10 +64,10 @@ export function GiftAndInviteFooter() {
                     key={acc.id}
                     className="relative overflow-hidden rounded-3xl border border-[#D9C4A0] bg-[#FFFDF9] p-7 text-left shadow-[0_14px_38px_rgba(30,58,86,0.08)]"
                   >
-                    <CornerAccent position="tl" />
-                    <CornerAccent position="tr" />
-                    <CornerAccent position="bl" />
-                    <CornerAccent position="br" />
+                    <CornerAccent position="tl" variant="card" />
+                    <CornerAccent position="tr" variant="card" />
+                    <CornerAccent position="bl" variant="card" />
+                    <CornerAccent position="br" variant="card" />
 
                     <div className="flex items-center justify-between">
                       <p className="text-xs uppercase tracking-[0.26em] font-semibold text-[#1E3A56]">

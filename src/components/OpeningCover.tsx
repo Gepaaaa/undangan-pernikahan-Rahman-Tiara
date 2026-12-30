@@ -50,15 +50,15 @@ export function OpeningCover({
             aria-hidden="true"
           />
 
-          {/* Subtle printed invitation inner border */}
+          {/* Subtle printed invitation inner border (symmetrical corners) */}
           <div
-            className="pointer-events-none absolute inset-3 sm:inset-5 md:inset-6 border border-[#E8D5B5]/35 rounded-t-[2rem] rounded-b-lg"
+            className="pointer-events-none absolute inset-3 sm:inset-5 md:inset-6 border border-[#E8D5B5]/35 rounded-xl"
             aria-hidden="true"
           >
-            <CornerAccent position="tl" tone="dark" />
-            <CornerAccent position="tr" tone="dark" />
-            <CornerAccent position="bl" tone="dark" />
-            <CornerAccent position="br" tone="dark" />
+            <CornerAccent position="tl" tone="dark" variant="frame" />
+            <CornerAccent position="tr" tone="dark" variant="frame" />
+            <CornerAccent position="bl" tone="dark" variant="frame" />
+            <CornerAccent position="br" tone="dark" variant="frame" />
           </div>
 
           {/* Centered stationery content */}

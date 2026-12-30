@@ -61,10 +61,10 @@ export function EventsAndCountdown() {
         transition={{ duration: 0.7 }}
         className="relative mx-auto max-w-4xl rounded-[2rem] border border-[#E8D5B5]/35 bg-[#152A40]/40 px-6 py-12 sm:px-12 sm:py-16 text-center backdrop-blur-[2px]"
       >
-        <CornerAccent position="tl" tone="dark" />
-        <CornerAccent position="tr" tone="dark" />
-        <CornerAccent position="bl" tone="dark" />
-        <CornerAccent position="br" tone="dark" />
+        <CornerAccent position="tl" tone="dark" variant="lg" />
+        <CornerAccent position="tr" tone="dark" variant="lg" />
+        <CornerAccent position="bl" tone="dark" variant="lg" />
+        <CornerAccent position="br" tone="dark" variant="lg" />
 
         <p className="text-[11px] uppercase tracking-[0.34em] text-[#E8D5B5] font-medium">
           Menuju Hari Bahagia

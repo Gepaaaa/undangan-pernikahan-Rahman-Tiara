@@ -129,13 +129,17 @@ export function RsvpSection({
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7 }}
           onSubmit={handleSubmit}
-          className="relative space-y-6 rounded-3xl border border-[#DFD6C7] bg-[#FFFDF9] p-7 sm:p-10 shadow-[0_16px_45px_rgba(30,58,86,0.06)] paper-grain"
+          className="relative rounded-3xl border border-[#DFD6C7] bg-[#FFFDF9] p-7 sm:p-10 shadow-[0_16px_45px_rgba(30,58,86,0.06)] paper-grain"
           noValidate
         >
-          <CornerAccent position="tl" />
-          <CornerAccent position="tr" />
-          <CornerAccent position="bl" />
-          <CornerAccent position="br" />
+          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+            <CornerAccent position="tl" variant="card" />
+            <CornerAccent position="tr" variant="card" />
+            <CornerAccent position="bl" variant="card" />
+            <CornerAccent position="br" variant="card" />
+          </div>
+
+          <div className="relative space-y-6">
 
           <div>
             <label
@@ -251,6 +255,7 @@ export function RsvpSection({
             <Send className="h-4 w-4" strokeWidth={1.7} />
             <span>{submitting ? 'Mengirim...' : 'Kirim Konfirmasi'}</span>
           </button>
+          </div>
         </motion.form>
       </div>
     </section>

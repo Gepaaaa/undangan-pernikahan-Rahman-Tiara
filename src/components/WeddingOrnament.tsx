@@ -83,21 +83,45 @@ export function MonogramSeal({ tone = 'light', size = 'md' }: { tone?: 'light' |
 export function CornerAccent({
   position,
   tone = 'light',
+  variant = 'card',
 }: {
   position: 'tl' | 'tr' | 'bl' | 'br';
   tone?: 'light' | 'dark';
+  variant?: 'frame' | 'card' | 'lg';
 }) {
-  const borderColor = tone === 'dark' ? 'border-[#E8D5B5]/45' : 'border-[#CBB084]/80';
-  const posClasses = {
-    tl: 'top-3 left-3 border-t border-l rounded-tl-sm',
-    tr: 'top-3 right-3 border-t border-r rounded-tr-sm',
-    bl: 'bottom-3 left-3 border-b border-l rounded-bl-sm',
-    br: 'bottom-3 right-3 border-b border-r rounded-br-sm',
-  }[position];
+  const borderColor = tone === 'dark' ? 'border-[#E8D5B5]/45' : 'border-[#CBB084]/85';
+
+  // Exact concentric radii: parentRadius - parentBorder(1px) - inset
+  // frame: rounded-xl (12px), inset 8px (top-2) -> r = 3px
+  // card:  rounded-3xl (24px), inset 10px (top-2.5) -> r = 13px
+  // lg:    rounded-[2rem] (32px), inset 12px (top-3) -> r = 19px
+  const config = {
+    frame: {
+      size: 'h-5 w-5',
+      tl: 'top-2 left-2 border-t border-l rounded-tl-[3px]',
+      tr: 'top-2 right-2 border-t border-r rounded-tr-[3px]',
+      bl: 'bottom-2 left-2 border-b border-l rounded-bl-[3px]',
+      br: 'bottom-2 right-2 border-b border-r rounded-br-[3px]',
+    },
+    card: {
+      size: 'h-7 w-7',
+      tl: 'top-2.5 left-2.5 border-t border-l rounded-tl-[13px]',
+      tr: 'top-2.5 right-2.5 border-t border-r rounded-tr-[13px]',
+      bl: 'bottom-2.5 left-2.5 border-b border-l rounded-bl-[13px]',
+      br: 'bottom-2.5 right-2.5 border-b border-r rounded-br-[13px]',
+    },
+    lg: {
+      size: 'h-8 w-8',
+      tl: 'top-3 left-3 border-t border-l rounded-tl-[19px]',
+      tr: 'top-3 right-3 border-t border-r rounded-tr-[19px]',
+      bl: 'bottom-3 left-3 border-b border-l rounded-bl-[19px]',
+      br: 'bottom-3 right-3 border-b border-r rounded-br-[19px]',
+    },
+  }[variant];
 
   return (
     <span
-      className={`pointer-events-none absolute h-5 w-5 ${borderColor} ${posClasses}`}
+      className={`pointer-events-none absolute m-0 ${config.size} ${borderColor} ${config[position]}`}
       aria-hidden="true"
     />
   );

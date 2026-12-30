@@ -63,17 +63,12 @@ export function CoupleAndStory() {
             transition={{ duration: 0.75, ease: EASE_SOFT }}
             className="lg:col-span-5 flex justify-center"
           >
-            <div className="relative w-full max-w-[360px]">
-              {/* Offset double champagne arch outline */}
-              <div
-                className="pointer-events-none absolute -top-3 -right-3 bottom-3 left-3 rounded-t-full rounded-b-2xl border border-[#CBB084]"
-                aria-hidden="true"
-              />
-              <div className="relative rounded-t-full rounded-b-2xl bg-[#FFFDF9] p-3 border border-[#DFD6C7] shadow-[0_18px_45px_rgba(30,58,86,0.08)]">
+            <div className="relative w-full max-w-[360px] rounded-t-full rounded-b-[30px] border border-[#CBB084]/80 p-2">
+              <div className="rounded-t-full rounded-b-[21px] bg-[#FFFDF9] p-2.5 border border-[#DFD6C7] shadow-[0_18px_45px_rgba(30,58,86,0.08)]">
                 <EditorialImage
                   src={WEDDING_META.coupleFeatureImage}
                   alt={WEDDING_META.coupleFeatureImageAlt}
-                  className="aspect-[3/4] w-full rounded-t-full rounded-b-xl"
+                  className="aspect-[3/4] w-full rounded-t-full rounded-b-[10px]"
                   imgClassName="object-[50%_20%] scale-[1.08]"
                 />
               </div>
