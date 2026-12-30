@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { WEDDING_META } from '@/src/data/weddingData';
+import { BotanicalDivider, CornerAccent } from './WeddingOrnament';
 
 interface CountdownParts {
   days: number;
@@ -42,30 +44,56 @@ export function EventsAndCountdown() {
   ];
 
   return (
-    <section id="acara" className="bg-[#141614] text-[#F7F7F4] py-20 md:py-28 px-6 md:px-10">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
-          <div className="max-w-lg">
-            <p className="font-mono text-xs text-[#F4E9BE]">02 / SAVE THE DATE</p>
-            <h2 className="mt-2 font-display text-4xl md:text-6xl font-semibold tracking-[-0.03em] text-[#F7F7F4]">
-              {WEDDING_META.dateDisplay}
-            </h2>
-          </div>
+    <section
+      id="acara"
+      className="relative bg-[#1E3A56] text-[#FAF7F2] py-20 md:py-28 px-6 md:px-10 overflow-hidden"
+    >
+      {/* Subtle decorative radial glow matching coastal twilight */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(232,213,181,0.12),transparent_60%)]"
+        aria-hidden="true"
+      />
 
-          <div className="grid grid-cols-4 gap-5 md:gap-8">
-            {units.map((unit) => (
-              <div key={unit.label} className="text-left md:text-right">
-                <p className="font-mono text-4xl md:text-5xl font-medium text-[#F4E9BE] tabular-nums leading-none">
-                  {unit.value}
-                </p>
-                <p className="mt-2 font-mono text-xs text-[#F7F7F4]/60">
-                  {unit.label}
-                </p>
-              </div>
-            ))}
-          </div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.7 }}
+        className="relative mx-auto max-w-4xl rounded-[2rem] border border-[#E8D5B5]/35 bg-[#152A40]/40 px-6 py-12 sm:px-12 sm:py-16 text-center backdrop-blur-[2px]"
+      >
+        <CornerAccent position="tl" tone="dark" />
+        <CornerAccent position="tr" tone="dark" />
+        <CornerAccent position="bl" tone="dark" />
+        <CornerAccent position="br" tone="dark" />
+
+        <p className="text-[11px] uppercase tracking-[0.34em] text-[#E8D5B5] font-medium">
+          Menuju Hari Bahagia
+        </p>
+        <h2 className="mt-3 font-display text-4xl sm:text-5xl md:text-6xl font-medium text-[#FAF7F2]">
+          {WEDDING_META.dateDisplay}
+        </h2>
+        <p className="mt-2 font-display italic text-lg text-[#E8D5B5]/90">
+          {WEDDING_META.city}
+        </p>
+
+        <BotanicalDivider tone="dark" className="my-8" />
+
+        <div className="mx-auto grid max-w-xl grid-cols-4 gap-3 sm:gap-5">
+          {units.map((unit) => (
+            <div
+              key={unit.label}
+              className="rounded-2xl border border-[#E8D5B5]/30 bg-[#FAF7F2]/[0.06] py-4 sm:py-5 px-2"
+            >
+              <p className="font-display text-3xl sm:text-5xl font-medium text-[#E8D5B5] tabular-nums leading-none">
+                {unit.value}
+              </p>
+              <p className="mt-2 text-[10px] sm:text-xs uppercase tracking-[0.18em] text-[#FAF7F2]/70">
+                {unit.label}
+              </p>
+            </div>
+          ))}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

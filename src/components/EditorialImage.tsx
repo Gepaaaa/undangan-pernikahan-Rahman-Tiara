@@ -21,7 +21,7 @@ export function EditorialImage({
   if (hasError) {
     return (
       <div
-        className={`relative flex items-center justify-center bg-[#DFE2DA] text-[#565A52] ${className}`}
+        className={`relative flex items-center justify-center bg-[#EAE2D5] text-[#5C6268] ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -31,14 +31,14 @@ export function EditorialImage({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#DFE2DA] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#EAE2D5] ${className}`}>
       <img
         src={src}
         alt={alt}
         loading={loading}
         referrerPolicy="no-referrer"
         onError={() => setHasError(true)}
-        className={`w-full h-full object-cover ${imgClassName}`}
+        className={`w-full h-full object-cover photo-warm ${imgClassName}`}
       />
     </div>
   );

@@ -60,7 +60,7 @@ export const WEDDING_META = {
     '“Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup agar kamu merasa tenteram bersamanya.”',
   quoteSource: 'QS. Ar-Rum : 21',
   closingNote:
-    'Makasih sudah hadir dan jadi bagian dari cerita kami. Sampai ketemu di hari bahagia.',
+    'Terima kasih atas kehadiran serta doa restu yang diberikan. Sampai berjumpa di hari bahagia kami.',
 };
 
 export const COUPLE_PROFILES: CoupleProfile[] = [

@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { motion } from 'framer-motion';
-import { Play, Volume2, VolumeX } from 'lucide-react';
+import {
+  CalendarHeart,
+  Disc3,
+  Heart,
+  Images,
+  MailCheck,
+  MapPin,
+  Play,
+  VolumeX,
+} from 'lucide-react';
 import { WEDDING_META } from '@/src/data/weddingData';
 import { db } from '@/src/lib/firebase';
 import { getInviteCodeFromLocation, ParsedGuest } from '@/src/lib/guestName';
@@ -15,6 +24,7 @@ import { VenueMapSection } from './components/VenueMapSection';
 import { RsvpSection } from './components/RsvpSection';
 import { GiftAndInviteFooter } from './components/GiftAndInviteFooter';
 import { HiddenAdminPanel } from './components/HiddenAdminPanel';
+import { BotanicalDivider } from './components/WeddingOrnament';
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 const DEFAULT_GUEST: ParsedGuest = {
@@ -24,6 +34,14 @@ const DEFAULT_GUEST: ParsedGuest = {
 };
 
 const INVITE_CACHE_PREFIX = 'rt_invite_';
+
+const NAV_ITEMS = [
+  { href: '#mempelai', label: 'Mempelai', Icon: Heart },
+  { href: '#acara', label: 'Acara', Icon: CalendarHeart },
+  { href: '#galeri', label: 'Galeri', Icon: Images },
+  { href: '#lokasi', label: 'Lokasi', Icon: MapPin },
+  { href: '#rsvp', label: 'RSVP', Icon: MailCheck },
+];
 
 function readCachedGuest(code: string | null): ParsedGuest {
   if (!code || typeof window === 'undefined') return DEFAULT_GUEST;
@@ -58,6 +76,7 @@ function InvitationContent() {
   const [isPaused, setIsPaused] = useState(true);
   const [adminOpen, setAdminOpen] = useState(false);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
 
   // Resolve guest name strictly via random invite code stored in Firestore
   useEffect(() => {
@@ -129,6 +148,27 @@ function InvitationContent() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!isOpen || typeof IntersectionObserver === 'undefined') return;
+    const sectionIds = ['mempelai', 'acara', 'galeri', 'lokasi', 'rsvp'];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: '-30% 0px -45% 0px', threshold: [0.1, 0.35, 0.6] }
+    );
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [isOpen]);
 
   const handleOpenInvitation = async () => {
     setIsOpen(true);
@@ -219,7 +259,7 @@ function InvitationContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F4] text-[#141614]">
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1E242B]">
       {quotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -248,64 +288,93 @@ function InvitationContent() {
       />
 
       <main id="beranda">
-        <section className="w-full bg-[#141614] text-[#F7F7F4]">
-          {/* Unobstructed 16:9 hero film frame so lyrics and beach scenery stay fully visible */}
-          <div className="mx-auto max-w-6xl">
-            <div className="relative aspect-video w-full overflow-hidden bg-[#0D0F0D]">
-              <video
-                ref={videoRef}
-                src={WEDDING_META.heroVideo}
-                poster={WEDDING_META.heroImage}
-                loop
-                playsInline
-                muted={isMuted}
-                preload="auto"
-                onClick={() => {
-                  void handleToggleVideoPlay();
-                }}
-                onPlay={() => setIsPaused(false)}
-                onPause={() => setIsPaused(true)}
-                className="h-full w-full object-cover cursor-pointer"
-                aria-label="Video prewedding Rahman & Tiara"
-              />
+        {/* Soft ivory stationery hero framing the unobstructed 16:9 prewedding film */}
+        <section className="relative w-full bg-[#F2ECE2] paper-grain pt-10 pb-14 md:pt-14 md:pb-20 px-4 sm:px-6 md:px-10 hairline-b">
+          <div className="mx-auto max-w-5xl text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="mb-6 md:mb-8"
+            >
+              <p className="text-[11px] uppercase tracking-[0.34em] text-[#A9814C] font-medium">
+                The Wedding of
+              </p>
+              <h1 className="mt-2 font-display font-medium tracking-[0.02em] text-[#1E3A56] text-[clamp(2.5rem,7vw,4.5rem)] leading-[1.05]">
+                <span>{WEDDING_META.groomShort}</span>
+                <span className="font-script text-[0.95em] text-[#A9814C] mx-3 md:mx-4">
+                  &amp;
+                </span>
+                <span>{WEDDING_META.brideShort}</span>
+              </h1>
+              <p className="mt-2.5 font-display italic text-base md:text-lg text-[#5C6268]">
+                {WEDDING_META.dateDisplay} · {WEDDING_META.city}
+              </p>
+            </motion.div>
 
-              {isOpen && isPaused && (
-                <button
-                  type="button"
+            {/* Parchment-matted unobstructed 16:9 hero film frame so lyrics and beach scenery stay fully visible */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+              transition={{ duration: 0.75, delay: 0.2 }}
+              className="mx-auto rounded-[1.5rem] border border-[#D9C4A0] bg-[#FFFDF9] p-2.5 sm:p-3.5 shadow-[0_18px_50px_rgba(30,58,86,0.1)]"
+            >
+              <div className="relative aspect-video w-full overflow-hidden rounded-[1rem] bg-[#152A40]">
+                <video
+                  ref={videoRef}
+                  src={WEDDING_META.heroVideo}
+                  poster={WEDDING_META.heroImage}
+                  loop
+                  playsInline
+                  muted={isMuted}
+                  preload="auto"
                   onClick={() => {
                     void handleToggleVideoPlay();
                   }}
-                  aria-label="Putar video"
-                  className="absolute inset-0 flex items-center justify-center bg-[#141614]/35 transition-colors hover:bg-[#141614]/25 cursor-pointer"
-                >
-                  <span className="flex h-16 w-16 items-center justify-center bg-[#F7F7F4]/95 text-[#141614]">
-                    <Play className="h-6 w-6 translate-x-0.5" fill="currentColor" strokeWidth={1.5} />
-                  </span>
-                </button>
-              )}
-            </div>
-          </div>
+                  onPlay={() => setIsPaused(false)}
+                  onPause={() => setIsPaused(true)}
+                  className="h-full w-full object-cover cursor-pointer"
+                  aria-label="Video prewedding Rahman & Tiara"
+                />
 
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="mx-auto max-w-6xl px-6 md:px-10 py-10 md:py-12 flex flex-col md:flex-row md:items-end justify-between gap-4 border-t border-[#F7F7F4]/12"
-          >
-            <div>
-              <p className="font-mono text-xs text-[#F4E9BE]">
-                {WEDDING_META.dateDisplay} · {WEDDING_META.city}
-              </p>
-              <h1 className="mt-2 font-display font-semibold tracking-[-0.035em] text-[clamp(2.75rem,6.5vw,5rem)] leading-[0.95]">
-                {WEDDING_META.coupleTitle}
-              </h1>
-            </div>
-            {guest.isPersonalized && (
-              <p className="text-sm md:text-base text-[#F7F7F4]/80 font-medium md:text-right">
-                {guest.displayName}
-              </p>
-            )}
-          </motion.div>
+                {isOpen && isPaused && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void handleToggleVideoPlay();
+                    }}
+                    aria-label="Putar video"
+                    className="absolute inset-0 flex items-center justify-center bg-[#152A40]/30 transition-colors hover:bg-[#152A40]/20 cursor-pointer"
+                  >
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#E8D5B5]/80 bg-[#FAF7F2]/95 text-[#1E3A56] shadow-lg transition-transform hover:scale-105">
+                      <Play
+                        className="h-6 w-6 translate-x-0.5"
+                        fill="currentColor"
+                        strokeWidth={1.5}
+                      />
+                    </span>
+                  </button>
+                )}
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={isOpen ? { opacity: 1 } : { opacity: 0 }}
+              transition={{ duration: 0.7, delay: 0.35 }}
+              className="mt-7 flex flex-col items-center gap-3"
+            >
+              <BotanicalDivider />
+              {guest.isPersonalized && (
+                <p className="text-sm text-[#5C6268]">
+                  Merupakan suatu kehormatan bagi kami atas kehadiran{' '}
+                  <span className="font-display text-lg font-semibold text-[#1E3A56]">
+                    {guest.displayName}
+                  </span>
+                </p>
+              )}
+            </motion.div>
+          </div>
         </section>
 
         <CoupleAndStory />
@@ -324,7 +393,43 @@ function InvitationContent() {
 
       <GiftAndInviteFooter />
 
-      {/* Minimal floating audio toggle (also hidden trigger: hold 8s or tap 12x) */}
+      {/* Floating bottom wedding navigation pill */}
+      <nav
+        aria-label="Navigasi undangan"
+        className={`fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full border border-[#D9C4A0]/80 bg-[#FFFDF9]/92 px-2 py-1.5 shadow-[0_10px_30px_rgba(30,58,86,0.14)] backdrop-blur-md transition-all duration-500 ${
+          isOpen
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+      >
+        <ul className="flex items-center gap-0.5 sm:gap-1">
+          {NAV_ITEMS.map(({ href, label, Icon }) => {
+            const isActive = activeSection === href;
+            return (
+              <li key={href}>
+                <a
+                  href={href}
+                  aria-label={label}
+                  aria-current={isActive ? 'location' : undefined}
+                  onClick={() => setActiveSection(href)}
+                  className={`flex flex-col sm:flex-row items-center gap-0.5 sm:gap-1.5 rounded-full px-3 sm:px-3.5 py-1.5 transition-colors ${
+                    isActive
+                      ? 'bg-[#F2ECE2] text-[#1E3A56]'
+                      : 'text-[#5C6268] hover:bg-[#F2ECE2]/70 hover:text-[#1E3A56]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={isActive ? 2 : 1.6} />
+                  <span className="text-[10px] sm:text-xs font-medium leading-none">
+                    {label}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {/* Elegant circular vinyl audio toggle (preserves hidden admin trigger: hold 8s or tap 12x) */}
       <button
         type="button"
         onPointerDown={handleMutePointerDown}
@@ -336,14 +441,17 @@ function InvitationContent() {
         }}
         onClick={handleMuteClick}
         aria-label={isMuted ? 'Nyalakan suara video' : 'Bisukan suara video'}
-        className={`fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center border border-[#D6D8CE] bg-[#141614] text-[#F7F7F4] shadow-md transition-colors hover:bg-[#2342C9] cursor-pointer select-none ${
+        className={`fixed bottom-20 right-4 sm:bottom-5 sm:right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[#D9C4A0] bg-[#1E3A56] text-[#FAF7F2] shadow-[0_8px_24px_rgba(30,58,86,0.28)] transition-all hover:bg-[#152A40] cursor-pointer select-none ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
         {isMuted ? (
-          <VolumeX className="h-4 w-4" strokeWidth={1.8} />
+          <VolumeX className="h-4 w-4 text-[#E8D5B5]/80" strokeWidth={1.8} />
         ) : (
-          <Volume2 className="h-4 w-4 text-[#F4E9BE]" strokeWidth={1.8} />
+          <Disc3
+            className={`h-5 w-5 text-[#E8D5B5] ${isPaused ? '' : 'spin-slow'}`}
+            strokeWidth={1.7}
+          />
         )}
       </button>
 

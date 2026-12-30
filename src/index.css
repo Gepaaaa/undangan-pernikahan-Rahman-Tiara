@@ -1,31 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Pinyon Script", cursive;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-paper: #F7F7F4;
-  --color-mist: #ECEEE7;
-  --color-butter: #F4E9BE;
-  --color-rule: #D6D8CE;
-  --color-ink: #141614;
-  --color-ink-muted: #565A52;
-  --color-cobalt: #2342C9;
-  --color-cobalt-deep: #19319E;
+  --color-ivory: #FAF7F2;
+  --color-linen: #F2ECE2;
+  --color-cream: #FFFDF9;
+  --color-sand: #D9C4A0;
+  --color-gold: #A9814C;
+  --color-gold-soft: #CBB084;
+  --color-navy: #1E3A56;
+  --color-navy-deep: #152A40;
+  --color-rule: #DFD6C7;
+  --color-ink: #1E242B;
+  --color-ink-muted: #5C6268;
+
+  /* Aliases so existing sub-components (e.g. HiddenAdminPanel) remain styled cohesively */
+  --color-paper: #FAF7F2;
+  --color-mist: #F2ECE2;
+  --color-butter: #E8D5B5;
+  --color-cobalt: #1E3A56;
+  --color-cobalt-deep: #152A40;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--color-paper);
+    background-color: var(--color-ivory);
     color: var(--color-ink);
     font-family: var(--font-sans);
   }
 
   body {
     overflow-x: hidden;
-    background-color: var(--color-paper);
+    background-color: var(--color-ivory);
     color: var(--color-ink);
   }
 
@@ -46,8 +56,12 @@
   }
 }
 
+.font-script {
+  font-family: var(--font-script);
+}
+
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .hairline-t {
@@ -60,6 +74,26 @@
 
 .hairline {
   border: 1px solid var(--color-rule);
+}
+
+/* Subtle fine linen paper texture for invitation cards & sections */
+.paper-grain {
+  background-image:
+    radial-gradient(rgba(30, 58, 86, 0.035) 1px, transparent 0),
+    radial-gradient(rgba(169, 129, 76, 0.03) 1px, transparent 0);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+/* Soft photo harmony treatment to unify beach, portrait, and photobooth tones */
+.photo-warm {
+  filter: saturate(0.92) contrast(1.02) sepia(0.05);
+  transition: filter 0.5s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .photo-warm,
+.photo-warm:hover {
+  filter: saturate(1) contrast(1.02) sepia(0);
 }
 
 @keyframes spinSlow {

@@ -1,8 +1,10 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { Check, Send } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { sanitizeSlug } from '@/src/lib/guestName';
+import { BotanicalDivider, CornerAccent } from './WeddingOrnament';
 
 type AttendanceStatus = 'hadir' | 'ragu' | 'tidak_hadir';
 
@@ -50,7 +52,7 @@ export function RsvpSection({
     const trimmedMessage = message.trim();
 
     if (trimmedName.length < 2 || trimmedName.length > 100) {
-      setSubmitError('Isi nama lengkapmu dulu ya (2–100 karakter).');
+      setSubmitError('Mohon isi nama lengkap Anda (2–100 karakter).');
       return;
     }
 
@@ -84,7 +86,7 @@ export function RsvpSection({
       if (msg.toLowerCase().includes('quota')) {
         setSubmitError('Batas harian penyimpanan tercapai. Coba lagi besok ya.');
       } else {
-        setSubmitError('Gagal mengirim konfirmasi. Cek koneksi internetmu dulu.');
+        setSubmitError('Gagal mengirim konfirmasi. Cek koneksi internet Anda terlebih dahulu.');
       }
       try {
         handleFirestoreError(err, OperationType.CREATE, path);
@@ -97,29 +99,50 @@ export function RsvpSection({
   };
 
   return (
-    <section id="rsvp" className="py-20 md:py-28 px-6 md:px-10">
-      <div className="mx-auto max-w-2xl">
-        <div className="text-center mb-10">
-          <p className="font-mono text-xs text-[#2342C9]">05 / RSVP</p>
-          <h2 className="mt-2 font-display text-4xl md:text-5xl font-semibold tracking-[-0.03em] text-[#141614]">
+    <section
+      id="rsvp"
+      className="bg-[#FAF7F2] py-20 md:py-28 px-6 md:px-10"
+    >
+      <div className="mx-auto max-w-xl">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.65 }}
+          className="text-center mb-10"
+        >
+          <p className="text-[11px] uppercase tracking-[0.34em] text-[#A9814C] font-medium">
+            Buku Tamu &amp; RSVP
+          </p>
+          <h2 className="mt-2 font-display text-4xl md:text-5xl font-medium text-[#1E3A56]">
             Konfirmasi Kehadiran
           </h2>
-          <p className="mt-3 text-sm md:text-base leading-relaxed text-[#565A52]">
-            Biar kami bisa siapin tempat terbaik buat kamu. Sekalian titip doa terbaiknya ya.
+          <p className="mt-3 text-sm md:text-base leading-relaxed text-[#5C6268] max-w-md mx-auto">
+            Mohon konfirmasi kehadiran Anda serta sampaikan ucapan dan doa restu untuk kedua mempelai.
           </p>
-        </div>
+          <BotanicalDivider className="mt-5" />
+        </motion.div>
 
-        <form
+        <motion.form
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.7 }}
           onSubmit={handleSubmit}
-          className="space-y-6 bg-[#ECEEE7] p-6 md:p-10"
+          className="relative space-y-6 rounded-3xl border border-[#DFD6C7] bg-[#FFFDF9] p-7 sm:p-10 shadow-[0_16px_45px_rgba(30,58,86,0.06)] paper-grain"
           noValidate
         >
+          <CornerAccent position="tl" />
+          <CornerAccent position="tr" />
+          <CornerAccent position="bl" />
+          <CornerAccent position="br" />
+
           <div>
             <label
               htmlFor="rsvp-name"
-              className="block font-mono text-xs text-[#141614] mb-2"
+              className="block text-xs uppercase tracking-[0.18em] text-[#1E3A56] font-medium mb-2"
             >
-              Nama Kamu
+              Nama Lengkap
             </label>
             <input
               id="rsvp-name"
@@ -129,13 +152,13 @@ export function RsvpSection({
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
               placeholder="Contoh: Hendra Irawan"
-              className="w-full border-b border-[#141614]/30 bg-transparent py-2.5 text-sm text-[#141614] placeholder:text-[#7A7E75] focus:border-[#2342C9] focus:outline-none"
+              className="w-full rounded-xl border border-[#DFD6C7] bg-[#FAF7F2]/80 px-4 py-3 text-sm text-[#1E242B] placeholder:text-[#8E8A82] focus:border-[#A9814C] focus:outline-none focus:ring-2 focus:ring-[#D9C4A0]/40 transition"
             />
           </div>
 
           <div>
-            <span className="block font-mono text-xs text-[#141614] mb-3">
-              Bisa Datang Nggak?
+            <span className="block text-xs uppercase tracking-[0.18em] text-[#1E3A56] font-medium mb-2.5">
+              Kehadiran
             </span>
             <div className="grid grid-cols-3 gap-2">
               {(['hadir', 'ragu', 'tidak_hadir'] as AttendanceStatus[]).map(
@@ -146,10 +169,10 @@ export function RsvpSection({
                       key={status}
                       type="button"
                       onClick={() => setAttendance(status)}
-                      className={`px-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[42px] border ${
+                      className={`rounded-full px-1.5 sm:px-3 py-2.5 text-[11px] sm:text-xs font-medium transition-all cursor-pointer whitespace-nowrap min-h-[42px] border ${
                         selected
-                          ? 'bg-[#141614] text-[#F7F7F4] border-[#141614]'
-                          : 'bg-[#F7F7F4] text-[#141614] border-[#D6D8CE] hover:border-[#2342C9]'
+                          ? 'bg-[#1E3A56] text-[#FAF7F2] border-[#1E3A56] shadow-sm'
+                          : 'bg-[#FAF7F2] text-[#5C6268] border-[#DFD6C7] hover:border-[#A9814C] hover:text-[#1E3A56]'
                       }`}
                     >
                       {ATTENDANCE_LABEL[status]}
@@ -164,15 +187,15 @@ export function RsvpSection({
             <div>
               <label
                 htmlFor="rsvp-count"
-                className="block font-mono text-xs text-[#141614] mb-2"
+                className="block text-xs uppercase tracking-[0.18em] text-[#1E3A56] font-medium mb-2"
               >
-                Datang Berapa Orang?
+                Jumlah Tamu
               </label>
               <select
                 id="rsvp-count"
                 value={guestCount}
                 onChange={(e) => setGuestCount(Number(e.target.value))}
-                className="w-full border-b border-[#141614]/30 bg-transparent py-2.5 text-sm text-[#141614] tabular-nums focus:border-[#2342C9] focus:outline-none"
+                className="w-full rounded-xl border border-[#DFD6C7] bg-[#FAF7F2]/80 px-4 py-3 text-sm text-[#1E242B] tabular-nums focus:border-[#A9814C] focus:outline-none focus:ring-2 focus:ring-[#D9C4A0]/40 transition"
               >
                 {[1, 2, 3, 4, 5].map((n) => (
                   <option key={n} value={n}>
@@ -186,7 +209,7 @@ export function RsvpSection({
           <div>
             <label
               htmlFor="rsvp-message"
-              className="block font-mono text-xs text-[#141614] mb-2"
+              className="block text-xs uppercase tracking-[0.18em] text-[#1E3A56] font-medium mb-2"
             >
               Ucapan &amp; Doa Restu
             </label>
@@ -196,39 +219,39 @@ export function RsvpSection({
               maxLength={600}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Tulis ucapan & doa buat Rahman & Tiara..."
-              className="w-full resize-none border border-[#D6D8CE] bg-[#F7F7F4] p-3 text-sm text-[#141614] placeholder:text-[#7A7E75] focus:border-[#2342C9] focus:outline-none"
+              placeholder="Tuliskan ucapan & doa restu untuk Rahman & Tiara..."
+              className="w-full resize-none rounded-xl border border-[#DFD6C7] bg-[#FAF7F2]/80 px-4 py-3 text-sm text-[#1E242B] placeholder:text-[#8E8A82] focus:border-[#A9814C] focus:outline-none focus:ring-2 focus:ring-[#D9C4A0]/40 transition"
             />
-            <p className="mt-1 text-right font-mono text-[11px] text-[#565A52] tabular-nums">
+            <p className="mt-1 text-right text-[11px] text-[#5C6268]/75 tabular-nums">
               {message.length}/600
             </p>
           </div>
 
           {submitError && (
-            <p className="text-sm text-[#B42318]" role="alert">
+            <p className="rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-[#B42318]" role="alert">
               {submitError}
             </p>
           )}
 
           {submitSuccess && (
             <p
-              className="flex items-center gap-2 text-sm font-medium text-[#2342C9]"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#F2ECE2] border border-[#D9C4A0] px-4 py-3 text-sm font-medium text-[#1E3A56]"
               role="status"
             >
-              <Check className="h-4 w-4 shrink-0" strokeWidth={2.2} />
-              <span>Terkirim! Makasih banyak konfirmasi &amp; doanya.</span>
+              <Check className="h-4 w-4 text-[#A9814C] shrink-0" strokeWidth={2.2} />
+              <span>Terima kasih atas konfirmasi &amp; doa restu Anda.</span>
             </p>
           )}
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 bg-[#2342C9] px-6 py-3.5 text-sm font-semibold text-[#F7F7F4] transition-colors hover:bg-[#19319E] disabled:opacity-60 cursor-pointer min-h-[46px]"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1E3A56] px-6 py-3.5 text-sm font-medium tracking-[0.04em] text-[#FAF7F2] transition-colors hover:bg-[#152A40] disabled:opacity-60 cursor-pointer min-h-[48px]"
           >
             <Send className="h-4 w-4" strokeWidth={1.7} />
             <span>{submitting ? 'Mengirim...' : 'Kirim Konfirmasi'}</span>
           </button>
-        </form>
+        </motion.form>
       </div>
     </section>
   );

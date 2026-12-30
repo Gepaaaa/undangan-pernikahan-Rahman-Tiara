@@ -1,19 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { GALLERY_ITEMS, GalleryItem } from '@/src/data/weddingData';
+import { GALLERY_ITEMS } from '@/src/data/weddingData';
 import { EditorialImage } from './EditorialImage';
-
-type GalleryFilter = 'semua' | 'potret' | 'momen';
+import { BotanicalDivider } from './WeddingOrnament';
 
 export function PhotoGallery() {
-  const [filter, setFilter] = useState<GalleryFilter>('semua');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-
-  const visibleItems: GalleryItem[] =
-    filter === 'semua'
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.category === filter);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -22,103 +15,73 @@ export function PhotoGallery() {
         setActiveIndex(null);
       } else if (e.key === 'ArrowRight') {
         setActiveIndex((prev) =>
-          prev === null ? null : (prev + 1) % visibleItems.length
+          prev === null ? null : (prev + 1) % GALLERY_ITEMS.length
         );
       } else if (e.key === 'ArrowLeft') {
         setActiveIndex((prev) =>
           prev === null
             ? null
-            : (prev - 1 + visibleItems.length) % visibleItems.length
+            : (prev - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
         );
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [activeIndex, visibleItems.length]);
+  }, [activeIndex]);
 
-  const activeItem = activeIndex !== null ? visibleItems[activeIndex] : null;
-
-  const filterTabs: Array<{ id: GalleryFilter; label: string }> = [
-    { id: 'semua', label: 'Semua' },
-    { id: 'momen', label: 'Momen' },
-    { id: 'potret', label: 'Potret' },
-  ];
+  const activeItem = activeIndex !== null ? GALLERY_ITEMS[activeIndex] : null;
 
   return (
-    <section id="galeri" className="py-20 md:py-28 px-6 md:px-10">
+    <section
+      id="galeri"
+      className="bg-[#FAF7F2] py-20 md:py-28 px-6 md:px-10"
+    >
       <div className="mx-auto max-w-6xl">
-        {/* Header + functional filter tabs */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 hairline-b">
-          <div>
-            <p className="font-mono text-xs text-[#2342C9]">03 / GALERI</p>
-            <h2 className="mt-2 font-display text-4xl md:text-6xl font-semibold tracking-[-0.03em] text-[#141614]">
-              Momen Kami
-            </h2>
-          </div>
+        {/* Centered album heading (no portfolio filter tabs) */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.65 }}
+          className="text-center mb-14"
+        >
+          <p className="text-[11px] uppercase tracking-[0.34em] text-[#A9814C] font-medium">
+            Galeri Foto
+          </p>
+          <h2 className="mt-2 font-display text-4xl md:text-6xl font-medium text-[#1E3A56]">
+            Momen Kami
+          </h2>
+          <BotanicalDivider className="mt-5" />
+        </motion.div>
 
-          <div
-            className="inline-flex items-center gap-1 bg-[#ECEEE7] p-1 self-start md:self-auto"
-            role="tablist"
-            aria-label="Filter galeri foto"
-          >
-            {filterTabs.map((tab) => {
-              const isActive = filter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => {
-                    setFilter(tab.id);
-                    setActiveIndex(null);
-                  }}
-                  className={`px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[38px] ${
-                    isActive
-                      ? 'bg-[#2342C9] text-[#F7F7F4]'
-                      : 'text-[#565A52] hover:text-[#141614]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Masonry editorial grid matching each photo's natural aspect ratio */}
-        <div className="mt-12 columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
-          {visibleItems.map((item, idx) => (
+        {/* Warm wedding album masonry cards matching each photo's natural aspect ratio */}
+        <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+          {GALLERY_ITEMS.map((item, idx) => (
             <motion.figure
               key={item.id}
-              layout
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: idx * 0.05 }}
-              className="break-inside-avoid bg-[#ECEEE7] p-3"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.5, delay: idx * 0.05 }}
+              className="break-inside-avoid rounded-2xl border border-[#DFD6C7] bg-[#FFFDF9] p-3 pb-4 shadow-[0_10px_28px_rgba(30,58,86,0.06)] transition-shadow duration-300 hover:shadow-[0_16px_36px_rgba(30,58,86,0.11)]"
             >
               <button
                 type="button"
                 onClick={() => setActiveIndex(idx)}
-                className="group block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2342C9]"
+                className="group block w-full text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E3A56] rounded-xl"
                 aria-label={`Perbesar foto ${item.title}`}
               >
                 <EditorialImage
                   src={item.image}
                   alt={item.alt}
-                  className={`w-full ${item.aspectClass}`}
-                  imgClassName={`${item.imgClassName ?? 'object-center'} transition-transform duration-500 group-hover:scale-[1.04]`}
+                  className={`w-full rounded-xl ${item.aspectClass}`}
+                  imgClassName={`${item.imgClassName ?? 'object-center'} transition-transform duration-700 group-hover:scale-[1.04]`}
                 />
-                <figcaption className="pt-3 pb-1 px-1 flex flex-col">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="font-display text-lg font-semibold tracking-[-0.015em] text-[#141614] group-hover:text-[#2342C9] transition-colors">
-                      {item.title}
-                    </span>
-                    <span className="font-mono text-[11px] text-[#2342C9] tabular-nums shrink-0">
-                      {item.figureNumber}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#565A52]">
+                <figcaption className="pt-3.5 px-2">
+                  <p className="font-display text-xl font-semibold text-[#1E3A56] group-hover:text-[#A9814C] transition-colors">
+                    {item.title}
+                  </p>
+                  <p className="mt-1 font-display italic text-sm leading-relaxed text-[#5C6268]">
                     {item.caption}
                   </p>
                 </figcaption>
@@ -128,7 +91,7 @@ export function PhotoGallery() {
         </div>
       </div>
 
-      {/* Fullscreen Darkroom Lightbox */}
+      {/* Fullscreen Warm-Dark Lightbox */}
       <AnimatePresence>
         {activeItem && activeIndex !== null && (
           <motion.div
@@ -136,9 +99,9 @@ export function PhotoGallery() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.25 }}
             onClick={() => setActiveIndex(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0F0D]/95 p-4 md:p-10"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#152A40]/95 p-4 md:p-10 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
             aria-label={activeItem.title}
@@ -146,10 +109,10 @@ export function PhotoGallery() {
             <button
               type="button"
               onClick={() => setActiveIndex(null)}
-              className="absolute top-5 right-5 flex h-11 w-11 items-center justify-center text-[#F7F7F4] hover:bg-[#F7F7F4]/10 transition-colors cursor-pointer"
+              className="absolute top-5 right-5 flex h-11 w-11 items-center justify-center rounded-full border border-[#E8D5B5]/35 text-[#FAF7F2] hover:bg-[#FAF7F2]/10 transition-colors cursor-pointer"
               aria-label="Tutup galeri"
             >
-              <X className="h-6 w-6" strokeWidth={1.6} />
+              <X className="h-5 w-5" strokeWidth={1.6} />
             </button>
 
             <button
@@ -157,13 +120,13 @@ export function PhotoGallery() {
               onClick={(e) => {
                 e.stopPropagation();
                 setActiveIndex(
-                  (activeIndex - 1 + visibleItems.length) % visibleItems.length
+                  (activeIndex - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
                 );
               }}
-              className="absolute left-3 md:left-8 flex h-12 w-12 items-center justify-center text-[#F7F7F4] hover:bg-[#F7F7F4]/10 transition-colors cursor-pointer"
+              className="absolute left-3 md:left-8 flex h-11 w-11 items-center justify-center rounded-full border border-[#E8D5B5]/35 text-[#FAF7F2] hover:bg-[#FAF7F2]/10 transition-colors cursor-pointer"
               aria-label="Foto sebelumnya"
             >
-              <ChevronLeft className="h-7 w-7" strokeWidth={1.4} />
+              <ChevronLeft className="h-6 w-6" strokeWidth={1.5} />
             </button>
 
             <motion.div
@@ -171,24 +134,26 @@ export function PhotoGallery() {
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.22 }}
+              transition={{ duration: 0.24 }}
               onClick={(e) => e.stopPropagation()}
               className="flex max-h-[88vh] max-w-4xl flex-col items-center"
             >
-              <img
-                src={activeItem.image}
-                alt={activeItem.alt}
-                referrerPolicy="no-referrer"
-                className="max-h-[72vh] w-auto object-contain"
-              />
-              <div className="mt-4 text-center text-[#F7F7F4]">
-                <p className="font-mono text-xs text-[#F4E9BE] tabular-nums">
-                  {activeItem.figureNumber} · {activeIndex + 1} / {visibleItems.length}
+              <div className="rounded-2xl border border-[#E8D5B5]/35 bg-[#FFFDF9]/10 p-2">
+                <img
+                  src={activeItem.image}
+                  alt={activeItem.alt}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[70vh] w-auto rounded-xl object-contain"
+                />
+              </div>
+              <div className="mt-4 text-center text-[#FAF7F2]">
+                <p className="text-[11px] uppercase tracking-[0.26em] text-[#E8D5B5] tabular-nums">
+                  {activeIndex + 1} / {GALLERY_ITEMS.length}
                 </p>
-                <p className="mt-1 font-display text-2xl font-semibold">
+                <p className="mt-1 font-display text-2xl font-medium">
                   {activeItem.title}
                 </p>
-                <p className="mt-1 text-sm text-[#F7F7F4]/75 max-w-lg">
+                <p className="mt-1 font-display italic text-base text-[#FAF7F2]/80 max-w-lg">
                   {activeItem.caption}
                 </p>
               </div>
@@ -198,12 +163,12 @@ export function PhotoGallery() {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setActiveIndex((activeIndex + 1) % visibleItems.length);
+                setActiveIndex((activeIndex + 1) % GALLERY_ITEMS.length);
               }}
-              className="absolute right-3 md:right-8 flex h-12 w-12 items-center justify-center text-[#F7F7F4] hover:bg-[#F7F7F4]/10 transition-colors cursor-pointer"
+              className="absolute right-3 md:right-8 flex h-11 w-11 items-center justify-center rounded-full border border-[#E8D5B5]/35 text-[#FAF7F2] hover:bg-[#FAF7F2]/10 transition-colors cursor-pointer"
               aria-label="Foto berikutnya"
             >
-              <ChevronRight className="h-7 w-7" strokeWidth={1.4} />
+              <ChevronRight className="h-6 w-6" strokeWidth={1.5} />
             </button>
           </motion.div>
         )}

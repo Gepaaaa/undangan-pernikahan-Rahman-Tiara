@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { MailOpen } from 'lucide-react';
 import { WEDDING_META } from '@/src/data/weddingData';
+import { BotanicalDivider, CornerAccent, MonogramSeal } from './WeddingOrnament';
 
 interface OpeningCoverProps {
   isOpen: boolean;
@@ -10,7 +11,7 @@ interface OpeningCoverProps {
   onOpen: () => void;
 }
 
-const EASE_SNAP: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE_SOFT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function OpeningCover({
   isOpen,
@@ -27,121 +28,145 @@ export function OpeningCover({
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            y: -32,
-            transition: { duration: 0.65, ease: EASE_SNAP },
+            y: -40,
+            transition: { duration: 0.75, ease: EASE_SOFT },
           }}
-          className="fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-[#141614] text-[#F7F7F4]"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#152A40] text-[#FAF7F2]"
           aria-label="Undangan Pernikahan Rahman & Tiara"
         >
+          {/* Full-bleed beach hero photograph with dreamy coastal navy veil */}
           <motion.img
             src={WEDDING_META.heroImage}
             alt={WEDDING_META.heroImageAlt}
             referrerPolicy="no-referrer"
-            initial={{ scale: 1.12, opacity: 0.85 }}
-            animate={{ scale: 1.07, opacity: 0.94 }}
-            transition={{ duration: 1.8, ease: EASE_SNAP }}
-            className="absolute inset-0 h-full w-full object-cover object-[50%_40%]"
+            initial={{ scale: 1.1, opacity: 0.85 }}
+            animate={{ scale: 1.04, opacity: 0.96 }}
+            transition={{ duration: 2.2, ease: EASE_SOFT }}
+            className="absolute inset-0 h-full w-full object-cover object-[50%_38%]"
           />
 
           <div
-            className="absolute inset-0 bg-gradient-to-b from-[#141614]/80 via-[#141614]/40 to-[#141614]/92"
+            className="absolute inset-0 bg-gradient-to-b from-[#152A40]/75 via-[#152A40]/45 to-[#152A40]/92"
             aria-hidden="true"
           />
 
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: EASE_SNAP }}
-            className="relative z-10 flex items-center justify-between px-6 md:px-10 pt-7 md:pt-9 font-mono text-xs text-[#F7F7F4]/85"
+          {/* Subtle printed invitation inner border */}
+          <div
+            className="pointer-events-none absolute inset-3 sm:inset-5 md:inset-6 border border-[#E8D5B5]/35 rounded-t-[2rem] rounded-b-lg"
+            aria-hidden="true"
           >
-            <span>{WEDDING_META.dateShort}</span>
-            <span>{WEDDING_META.city}</span>
-          </motion.div>
-
-          <div className="relative z-10 mx-auto w-full max-w-5xl px-6 md:px-10">
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.25, ease: EASE_SNAP }}
-              className="mb-4 inline-flex items-center gap-3 font-mono text-xs md:text-sm uppercase tracking-[0.26em] text-[#F4E9BE]"
-            >
-              <span className="h-px w-8 bg-[#F4E9BE]/70" aria-hidden="true" />
-              <span>Wedding Invitation</span>
-            </motion.p>
-
-            <h1 className="font-display font-semibold tracking-[-0.035em] leading-[0.9] text-[#F7F7F4] text-[clamp(3.75rem,12vw,8.5rem)]">
-              <motion.span
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.85, delay: 0.35, ease: EASE_SNAP }}
-                className="block"
-              >
-                {WEDDING_META.groomShort}
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.85, delay: 0.5, ease: EASE_SNAP }}
-                className="block"
-              >
-                <span className="text-[#2342C9] bg-[#F7F7F4] px-3 mr-3 md:mr-5 inline-block leading-[0.95] font-medium">
-                  &amp;
-                </span>
-                {WEDDING_META.brideShort}
-              </motion.span>
-            </h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, delay: 0.72, ease: EASE_SNAP }}
-              className="mt-6 text-sm text-[#F7F7F4]/85"
-            >
-              {WEDDING_META.dateDisplay}
-            </motion.p>
+            <CornerAccent position="tl" tone="dark" />
+            <CornerAccent position="tr" tone="dark" />
+            <CornerAccent position="bl" tone="dark" />
+            <CornerAccent position="br" tone="dark" />
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.88, ease: EASE_SNAP }}
-            className="relative z-10 w-full px-6 md:px-10 pb-8 md:pb-12"
-          >
-            <div
-              className={`mx-auto flex max-w-5xl flex-col sm:flex-row sm:items-end gap-6 border-t border-[#F7F7F4]/25 pt-6 ${
-                isPersonalized || isResolving ? 'justify-between' : 'sm:justify-end'
-              }`}
+          {/* Centered stationery content */}
+          <div className="relative z-10 flex h-full w-full max-w-2xl flex-col items-center justify-between px-8 py-10 sm:py-12 md:py-14 text-center">
+            {/* Top label */}
+            <motion.div
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.15, ease: EASE_SOFT }}
+              className="flex flex-col items-center gap-3"
+            >
+              <p className="text-[11px] sm:text-xs uppercase tracking-[0.34em] text-[#E8D5B5] font-medium">
+                Undangan Pernikahan
+              </p>
+              <MonogramSeal tone="dark" size="sm" />
+            </motion.div>
+
+            {/* Center couple name */}
+            <div className="my-auto flex flex-col items-center py-4">
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.25, ease: EASE_SOFT }}
+                className="font-script text-2xl sm:text-3xl text-[#E8D5B5] mb-1"
+              >
+                The Wedding of
+              </motion.p>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 0.35, ease: EASE_SOFT }}
+                className="font-display font-medium tracking-[0.02em] leading-[1.0] text-[#FAF7F2] text-[clamp(3rem,10vw,5.75rem)] drop-shadow-[0_4px_24px_rgba(21,42,64,0.5)]"
+              >
+                <span className="block">{WEDDING_META.groomShort}</span>
+                <span className="block font-script text-[0.7em] text-[#E8D5B5] my-0.5 leading-[0.82]">
+                  &amp;
+                </span>
+                <span className="block">{WEDDING_META.brideShort}</span>
+              </motion.h1>
+
+              <motion.div
+                initial={{ opacity: 0, scaleX: 0.6 }}
+                animate={{ opacity: 1, scaleX: 1 }}
+                transition={{ duration: 0.8, delay: 0.55, ease: EASE_SOFT }}
+                className="mt-4"
+              >
+                <BotanicalDivider tone="dark" />
+              </motion.div>
+
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.68, ease: EASE_SOFT }}
+                className="mt-3 font-display italic text-lg sm:text-xl tracking-[0.04em] text-[#FAF7F2]"
+              >
+                {WEDDING_META.dateDisplay}
+              </motion.p>
+              <motion.p
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.76, ease: EASE_SOFT }}
+                className="mt-1 text-xs uppercase tracking-[0.26em] text-[#E8D5B5] drop-shadow-[0_1px_6px_rgba(21,42,64,0.75)]"
+              >
+                {WEDDING_META.city}
+              </motion.p>
+            </div>
+
+            {/* Bottom guest plate & open invitation button */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.88, ease: EASE_SOFT }}
+              className="flex w-full max-w-sm flex-col items-center gap-3.5"
             >
               {isPersonalized ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, ease: EASE_SNAP }}
-                >
-                  <p className="font-mono text-xs text-[#F7F7F4]/70">
-                    Kepada
+                <div className="w-full rounded-2xl border border-[#E8D5B5]/35 bg-[#152A40]/60 px-6 py-3.5 backdrop-blur-md">
+                  <p className="text-[11px] tracking-[0.18em] uppercase text-[#E8D5B5]">
+                    Kepada Yth. Bapak/Ibu/Saudara/i
                   </p>
                   <p
-                    className="mt-1 font-display text-3xl md:text-4xl font-medium tracking-[-0.02em] text-[#F7F7F4] break-words"
+                    className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-[#FAF7F2] leading-snug break-words"
                     data-testid="invited-guest-name"
                   >
                     {guestName}
                   </p>
-                </motion.div>
+                </div>
               ) : isResolving ? (
-                <div className="min-h-[58px]" aria-hidden="true" />
-              ) : null}
+                <div className="min-h-[72px]" aria-hidden="true" />
+              ) : (
+                <p className="text-xs tracking-[0.2em] uppercase text-[#FAF7F2]/90 drop-shadow-[0_1px_6px_rgba(21,42,64,0.75)]">
+                  Kepada Yth. Bapak/Ibu/Saudara/i
+                </p>
+              )}
 
               <button
                 type="button"
                 onClick={onOpen}
-                className="inline-flex items-center justify-center gap-2 bg-[#2342C9] px-7 py-4 text-sm font-semibold text-[#F7F7F4] transition-colors hover:bg-[#19319E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4E9BE] cursor-pointer whitespace-nowrap min-h-[48px] shrink-0"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-[#E8D5B5]/70 bg-[#FAF7F2] px-8 py-3 text-sm font-semibold tracking-[0.06em] text-[#1E3A56] shadow-[0_10px_30px_rgba(0,0,0,0.28)] transition-all duration-300 hover:bg-[#E8D5B5] hover:text-[#152A40] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8D5B5] cursor-pointer whitespace-nowrap min-h-[46px]"
               >
+                <MailOpen
+                  className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5"
+                  strokeWidth={1.8}
+                />
                 <span>Buka Undangan</span>
-                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
               </button>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
